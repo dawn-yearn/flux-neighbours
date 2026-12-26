@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,xcolor,fancyhdr,microtype}
+
+\usepackage[scale=.92]{tgheros}
+\definecolor{ink}{HTML}{142E40}
+\definecolor{sea}{HTML}{006F66}
+\definecolor{rust}{HTML}{AA441D}
+\definecolor{light}{HTML}{EDF5F3}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Same energy flux, different neighbours}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}FLUX NEIGHBOURS}
+\fancyhead[R]{\sffamily\small\color{ink}A counterexample for velocity reconstruction}
+\fancyfoot[L]{\sffamily\small Technical note \enspace / \enspace v1.0}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\newcommand{\heading}[2]{\par{\sffamily\bfseries\color{sea}#1}\par
+{\sffamily\bfseries\fontsize{20}{23}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{sea}#1}\par\nobreak}
+\newcommand{\legend}[1]{{\small\textsf{#1}\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}\endgroup\par}
+\newcommand{\fig}[1]{\par\noindent\includegraphics[width=\linewidth]{../figures/#1.pdf}\par}
+\raggedbottom
+\begin{document}\color{ink}
+{\sffamily\bfseries\fontsize{28}{32}\selectfont Same energy flux,\\different neighbours\par}
+{\large A spatial test for stochastic refinement of incompressible velocity fields\par}
+\vspace{4pt}
+Can a reconstruction place intense fluctuations in the wrong neighbouring cells while
+getting the velocity law inside each cell and the energy flux right? We give two explicit
+random fields for which the answer is yes. A count on eight cells distinguishes them on
+every draw.
+\fig{overview}
+\legend{\textbf{Figure 1.} Each coloured node is an active parent. Four pairs share a face on
+the left. The six dotted links in the middle join edge-sharing parents. The solid teal and
+dashed orange flux profiles on the right coincide at every point.}
+
+\sub{Result}
+There are two laws of $C^2$, divergence-free velocity fields on $\R^3$, statistically
+homogeneous and isotropic, with a coupling having the following properties.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Their resolved velocity $U$ and conventional sharp-filter subgrid flux $\Pi$ agree
+pointwise. The spatial mean of $\Pi$ is strictly positive on every realisation.
+\item Given $U$, all joint velocity moments through degree three agree at arbitrary
+points. The entire velocity law on each fixed patch of diameter below $0.9$ agrees too.
+\item In a jointly transported grid, exact parent averages and every single parent's
+conditional law of eight child velocities agree. Four active parents have four internal
+face contacts in one law and zero in the other.
+\item A rotation-invariant integral of the two-point residual energy product is exactly
+$8$ versus $0$ in units of one parent volume. It uses no grid orientation.
+\end{itemize}
+\boxtext{\textbf{Scope.} These are kinematic snapshots with a single resolved shear.
+They test what a validation procedure can distinguish. They supply neither a turbulent
+inertial range nor an evolution law. The two observation protocols above are distinct. Each realisation has velocities in one plane, with spatial dependence on all three coordinates.}
+\newpage
+\heading{01 \quad The finite test}{Keep the local law and move the activity}
+Index eight unit parents by $i\in\{0,1\}^3$. Choose a binary mask $A$. The \textbf{face}
+law fixes either $i_y$ or $i_z$ to a bit, uniformly over four choices. The \textbf{parity}
+law fixes $i_x+i_y+i_z$ modulo two to a fair bit. Give each active site an independent
+fair sign $\epsilon_i$ and set $m_i=A_i\epsilon_i$. Every mask has four ones.
+The elementary six-face variant also allows $i_x$ faces. Section 03 explains the restriction.
+
+\sub{Why moments match}
+Each $m_i$ has probabilities $(1/4,1/2,1/4)$ on $(-1,0,1)$. For all indices, including
+repetitions,
+\[
+ \E m_i=0,\qquad \E m_i m_j=\tfrac12\delta_{ij},\qquad
+ \E m_i m_j m_k=0 .
+\]
+A product with any odd multiplicity vanishes by averaging its sign. Thus any common
+affine map of the marks has matching moments through degree three, by expansion.
+Any output depending on just one mark has its entire law matched. These arguments
+hold conditional on any independent input used to choose the maps.
+
+\sub{A statistic for continuous outputs}
+Let $e_i$ measure squared residual velocity in parent $i$. Write $P_h(e)$ for the mean of
+$e_i e_j$ over unordered pairs at Hamming distance $h$. These correspond to sharing a
+face, an edge or a corner. Define
+\[
+ I=\tfrac34(P_1-P_3),\qquad J=\tfrac32(P_1-P_2).
+\]
+No terms $e_i^2$ enter. In particular independent centred additions to $e_i$ given the
+original vector leave both expectations unchanged. For $e_i=m_i^2$ the values follow
+from the four edges and two diagonals of a square, or six edges of a tetrahedron.
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Mask & $12P_1$ & $12P_2$ & $4P_3$ & $I$ & $J$ & Spatial variance\\
+\midrule
+Face & 4 & 2 & 0 & $1/4$ & $1/4$ & $1/4$\\
+Parity & 0 & 6 & 0 & $0$ & $-3/4$ & $1/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sub{A sparse variant with a shared background}
+Use six faces versus two parity classes. With probability $3/4$ set the whole mask to
+zero, otherwise draw as above. For $X_i=\sqrt3/2+\sqrt2\,m_i$ the marginal activation
+probability is $1/8$, $\E X_i^2=1$ and $\E X_i X_j=3/4$ for $i\ne j$. The sign proof
+still matches every mixed moment through degree three. For a common local output
+$b_i+X_i v_i$, the vectors may be jointly random with finite fourth moments, independent of the marks.
+The one-parent laws and low moments agree by conditioning on the vectors.
+For squared activity with quadratic coefficient $c_i=\|v_i\|^2$, the only unmatched
+term for $i\ne j$ is $4c_i c_j\,\Delta\E A_i A_j$. The next page gives its exact effect.
+\newpage
+\heading{02 \quad Velocity realisation}{A compact curl inside each parent}
+For the sparse variant the two joint activation probabilities at distance $h$ are
+$(3-h)/24$ and $\mathbf1_{\{h=2\}}/8$ by counting masks. Put
+$C_h=\E P_h(c)$ and $s=8^{-1}\sum(e_i-\bar e)^2$. Subtracting parity from face gives
+\[
+ \Delta\E I=C_1/4,\qquad \Delta\E J=(C_1+C_2)/2,\qquad
+ \Delta\E s=(C_2-C_1)/8 .
+\]
+Indeed $\Delta\E(P_1,P_2,P_3)=(C_1,-C_2,0)/3$, while
+$8s=7\overline{e^2}-3P_1-3P_2-P_3$. Thus $C_1=C_2>0$ separates geometry at equal
+expected variance. We now return to the four-active masks and marks $m_i$.
+
+\sub{Construction in body coordinates}
+Work on the period-two cube, extended periodically. Centre parents at the integer
+lattice, repeating all indices modulo two. Let $a=1/20$, $\phi=\pi/4$ and
+\[
+ U=(0,\sin(\pi x+\phi),0),\qquad F(t)=(1-t^2)_+^4,\qquad H(t)=tF(t).
+\]
+Inside parent $i$ set $(X,Y,Z)=((x,y,z)-i)/a$, $\sigma_i=-(-1)^{i_x}$ and
+\[
+ \psi_i=F(X)F(Y)(1+\sigma_i XY)H(Z),\qquad
+ v_i=(\partial_Y\psi_i,-\partial_X\psi_i,0),\quad w=m_i v_i,\quad u=U+w .
+\]
+Each packet is extended by zero outside its support. $F$ is $C^3$, so $v_i$ is $C^2$.
+The two physical derivatives in $\nabla\cdot v_i$ cancel by equality of the mixed
+partials with the common factor $1/a$. The shear is also solenoidal. Each packet
+integrates to zero by its differentiated coordinate, and is zero near parent faces.
+
+\sub{Exact restriction and child velocities}
+Let $b\in\{-1,1\}^3$ label the eight half-size children, using signs relative to the
+parent centre. Their exact volume averages are
+\[
+ u_{ib}=e_y\,(-1)^{i_x}\frac{2\sqrt2}{\pi}\mathbf1_{\{b_x=1\}}
+       +m_i\,c\,b_z(-b_y,b_x,0),\qquad c=\frac{512a^3}{1575}.
+\]
+The first term follows by integrating the sine. For the second, integrating the
+derivative on either half gives the signed value at zero, eliminating $XY$.
+The other integrals are $\int_0^1 F=128/315$ and $\int_0^1 H=1/10$.
+Multiplication by $8a^3$ gives $c$. The child mean is exactly the parent average
+$e_y(-1)^{i_x}\sqrt2/\pi$. The complete 24-component conditional law depends on just one mark.
+After subtracting the shear child averages, the mean squared residual divided by
+$2c^2$ equals $A_i$ exactly. Section 01 therefore applies to measured child velocities.
+
+\sub{Why the marks matter for flux}
+The signed packets have zero conditional mean. Their quadratic stresses survive
+because $m_i^2=A_i$. The sign $\sigma_i$ orients the cross stress against the local
+shear gradient. Removing all packets gives zero flux. More generally a common
+amplitude multiplier $\lambda>0$ rescales the flux by $\lambda^2$ while preserving
+the normalised arrangement tests. The common positive flux thus comes from the
+same active packets whose placements differ.
+\newpage
+\heading{03 \quad Exact flux identity}{The resolved shear sees the same stress}
+Let $P$ be the orthogonal Fourier projection onto $|k|\le\pi$ including the boundary.
+The period-two frequencies retained are $0$ and $\pm\pi e_j$. Use the conventional
+sharp-filter stress and energy flux [1],
+\[
+ \tau=P(u\otimes u)-(Pu)\otimes(Pu),\qquad
+ \Pi=-\sum_{j,k}\partial_j(Pu)_k\,\tau_{jk}.
+\]
+We show that $Pu=U$ and that the full scalar field $\Pi$ is independent of all signs
+and masks in our two main ensembles.
+
+\sub{Step 1. The velocity cutoff}
+For a retained frequency with zero $z$ component, the packet integrates to zero
+by oddness of $H$. For a retained $z$ frequency the integral of the differentiated
+$X$ or $Y$ factor vanishes. Thus $Pw=0$. Also $P(U_y w_x)=0$ by the same $Z$
+argument and the $Y$ derivative for axial $z$ modes. Only $\tau_{xy}=P(w_xw_y)$
+enters the flux, since the shear has a single nonzero gradient entry.
+
+\sub{Step 2. The product inside one packet}
+Write $B=\int F^2$, $C=\int H^2$, $L=\int F(t)^2\cos(\pi at)\,dt$, integrating
+on $[-1,1]$. All three are positive. With $\sigma=\sigma_i$, one has
+\[
+ \int (v_i)_x(v_i)_y\,dY =\frac{\sigma B}{2}F(X)^2H(Z)^2 .
+\]
+To check this, put $f=F(X)$, $p=Xf$, $g=F(Y)$ and $r=Yg$. In
+$-(fg'+\sigma pr')(f'g+\sigma p'r)H^2$ the diagonal integrals vanish,
+$\int g'r=-B/2$, $\int r'g=B/2$, and $fp'-pf'=f^2$.
+Symmetry in $X,Y$ gives the corresponding $Y$ marginal. Integrating out the other
+two coordinates leaves the three respective profiles
+\[
+ \tfrac{\sigma}{2}\big(BC F(X)^2,\ BC F(Y)^2,\ B^2 H(Z)^2\big).
+\]
+They are even. The factor $a^3$ is restored in physical integrals.
+
+\sub{Step 3. Cancellation between parents}
+For either allowed mask, each active column in $x$ has both endpoints active for a
+transverse face, whereas parity has alternating endpoints. In both cases
+$\sum A_i(-1)^{i_x}= \sum A_i(-1)^{i_x+i_y}=\sum A_i(-1)^{i_x+i_z}=0$,
+directly by enumeration. These identities eliminate the constant, $y$ and $z$ modes.
+For each $x$ mode the phase $(-1)^{i_x}$ cancels the alternating sign, leaving
+$-4a^3BCL/16$ after normalisation by volume eight. Hence, with $D=a^3BCL/2$,
+\[
+ \boxed{\tau_{xy}=-D\cos(\pi x),\qquad
+ \Pi=\pi D\cos(\pi x+\phi)\cos(\pi x),\qquad
+ \av{\Pi}=\tfrac{\pi D}{2}\cos\phi>0.}
+\]
+An $x$-normal face would retain a constant cross stress. This is why it is excluded.
+For the stated parameters $\av{\Pi}\simeq7.85049\times10^{-7}$. This is a signed,
+cubic instantaneous transfer. Neither the remaining stress components nor the
+flux at other cutoffs are required to agree.
+\newpage
+\heading{04 \quad A test without a preferred axis}{Find the missing neighbours in a shell}
+Take $R$ Haar uniform on $O(3)$ and $b$ uniform on the period-two cube, independently
+of each other and of the marks. Use the same pose for both fields and define
+\[
+ u^{\rm lab}(x)=R\,u(R^\top x+b).
+\]
+A translation shifts $b$ modulo two, preserving its conditional uniform law.
+An orthogonal transformation left-multiplies $R$, preserving Haar measure.
+The ensemble is therefore homogeneous and isotropic, including reflections.
+The spherical cutoff commutes with either transformation and $\Pi$ is a scalar.
+Section 03 gives pointwise equality under this coupling. The volume average is over the rotated period cell.
+
+\sub{Which conditional laws agree?}
+At fixed pose the full field is affine in the marks, and $U$ is mark-independent.
+Averaging the Section 01 identities over the common conditional pose given the
+resolved field proves conditional moment matching. The distance between distinct
+packet supports is at least $1-2a=0.9$. A fixed patch of smaller diameter meets at
+most one, so its entire conditional law agrees. This includes any fixed laboratory cube of side $1/2$, even with all eight child averages observed. In the grid carried by the pose,
+each unit parent also meets only its own packet. Its average is independent of the
+marks. Conditioning on all such parent averages and the grid preserves the child
+law equality. This last claim does not condition on an independently placed
+laboratory lattice of unit box averages.
+
+\fig{diagnostics}
+\legend{\textbf{Figure 2.} Positive mark at the origin, $Z=0.35$. The middle panel shows
+$q$ divided by its peak absolute value in this section. The intervals bound all pair
+separations. The shaded shell captures only face neighbours.}
+
+For $g=|w|^2$ or $g=q=-\partial_x U_y\,w_x w_y$ in body coordinates (equivalently
+$q=-\nabla U:(w\otimes w)$ in any frame), define a spatial average over a period and
+\[
+ \mathcal S(g)=
+ \frac{\int_{0.8<|r|<1.2}\av{g(x)g(x+r)}\,d^3r}{\av{g}^2}.
+\]
+Here $q$ is unfiltered residual stress production. Its spatial mean equals that of
+$\Pi$ by projection, but its local values differ. Use periodic copies in $\R^3$, with
+no division by shell volume. The numerator for $|w|^2$ is fourth order in velocity.
+\newpage
+\heading{05 \quad Separation and use}{Four neighbours per active site, or none}
+\sub{Proof of the shell value}
+Every active packet has the same nonzero integral $G$ of $g$. For energy, changing
+$\sigma$ amounts to reflecting a coordinate in the squared norm. For production,
+the profile integral in Section 03 gives
+$G=\pi D\cos\phi=2\av{\Pi}$ because the shear derivative reverses with $\sigma$.
+Both fields vanish off the active supports.
+
+A displacement between two packet points differs in length from the centre
+separation by at most $2\sqrt3 a<0.174$. The shell excludes a packet paired with
+itself, contains every pair of points at centre separation one, and excludes all
+centre separations at least $\sqrt2$. Each included ordered packet pair contributes
+$G^2$ before division by the period volume. In the periodic extension each of the
+four active face sites has four active neighbours, counting both directions along
+each in-plane axis. Parity has none. Since $\av g=4G/8$,
+\[
+ \boxed{\mathcal S_{\rm face}=\frac{16G^2/8}{(4G/8)^2}=8,\qquad
+ \mathcal S_{\rm parity}=0.}
+\]
+The internal four-pair count in Figure 1 omits boundary crossings and counts each
+pair once. The shell counts ordered pairs including translated copies.
+
+\sub{A protocol for a reconstruction or closure}
+\textbf{1. Calibrate the evaluator.} Feed both synthetic ensembles through the same
+estimator. A procedure using only the matched inputs, local laws, low-order
+moments or this flux map cannot identify the law. Check the pair counts or shell
+integral before interpreting results on measured flows.
+
+\textbf{2. Fix the observable.} For an octet predictor subtract a common reference and
+compute $e_i$ as the average squared residual across children. Report the raw
+$P_h,I,J$ alongside total activity. For a model returning only stresses, choose a
+shared observable available on both sides, such as cell-averaged production if
+available. A scalar sharp flux alone cannot recover these hidden residuals.
+
+\textbf{3. Compare against data.} Freeze the filter, scales, normalisation, origin and
+boundary conventions. Compare the generated and reference pair products across
+matched regions and independent snapshots. Vary grid offsets and assess sampling
+uncertainty. Neither synthetic value is a target for turbulence. Passing a finite
+collection of contrasts does not identify the joint law.
+
+\sub{Related work}
+{\small
+[1] H. Aluie and G. L. Eyink. \href{https://arxiv.org/abs/0909.2451}{Localness of energy
+cascade in hydrodynamic turbulence, II. Sharp spectral filter} (2009). Flux convention.\par
+[2] M. Greiner, H. C. Eggers and P. Lipa. \href{https://arxiv.org/abs/chao-dyn/9804024}{Analytic multivariate generating function for random multiplicative cascade processes} (1998). Matched multiplier statistics.\par
+[3] L. Chevillard et al. \href{https://doi.org/10.1103/PhysRevLett.95.200203}{Statistics of Fourier modes
+of velocity and vorticity in turbulent flows: Intermittency and long-range correlations} (2005). Correlated wavelet amplitudes.\par
+}
+\end{document}

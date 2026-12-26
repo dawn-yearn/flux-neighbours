@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+report/*.aux
+report/*.out
+report/*.log
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
